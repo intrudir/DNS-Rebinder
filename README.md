@@ -27,7 +27,7 @@ Any subdomain query to `*.exfil.yourdomain.com` is logged. Use for blind command
 
 ## Features
 
-- **Multiple rebind strategies** — count, time-based, round-robin, random, multi-target
+- **Multiple rebind strategies** — count, time-based, round-robin, random, multi-target, nth
 - **Per-host overrides** — Set fixed IPs for specific hostnames (bypasses strategy)
 - **Live control** — Change IPs, strategies on the fly without restart
 - **Subdomain exfiltration** — Capture data encoded in DNS queries
@@ -185,6 +185,26 @@ Query 6 → 127.0.0.1 (cycles)
 ```
 
 **Use when:** Scanning internal network through an SSRF.
+
+---
+
+### Nth
+Rebind only specific query indexes (1-based), by exact position.
+
+```bash
+# Rebind only the 1st and 3rd queries; every other query returns whitelist
+--strategy nth 1,3
+```
+
+```
+Query 1 → 127.0.0.1 (REBIND)
+Query 2 → 8.8.8.8 (whitelist)
+Query 3 → 127.0.0.1 (REBIND)
+Query 4 → 8.8.8.8 (whitelist)
+Query 5 → 8.8.8.8 (whitelist)
+```
+
+**Use when:** You need precise control over which specific query in a sequence gets rebound, e.g. targeting a known validation pattern.
 
 ---
 
